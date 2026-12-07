@@ -58,8 +58,8 @@ Public Class frmApps
 
    '-----------------------------------------------------------------------------------------------
    ' btnProcess: OnClick
-   Private Sub btnProcess_Click(sender As Object, e As EventArgs) Handles btnAppsRun.Click
-      ol.Run()
+   Private Async Sub btnProcess_Click(sender As Object, e As EventArgs) Handles btnAppsRun.Click
+      Await ol.RunAsync()
    End Sub
 
    'Private Sub frmApps_FormClosed(sender As Object, e As FormClosedEventArgs) Handles Me.FormClosed

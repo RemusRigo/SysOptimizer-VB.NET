@@ -1,7 +1,7 @@
 ﻿'--------------------------------------------------------------------------------------------------
 ' SysOptimizer: frmRepair.vb: Repair utilities
 '    © 2026 Remus Rigo
-'       v1.1.20261121
+'       v1.2.20261121
 '--------------------------------------------------------------------------------------------------
 
 Imports System.IO
@@ -10,45 +10,37 @@ Imports SysOptimizer.UIControls
 
 Public Class frmRepair
 
+   Private ol As OptionList
    Dim log As New Logger(appName)
 
    '-----------------------------------------------------------------------------------------------
-   ' Build Options
+   ' Build Options: each row = name + default checked + what it does
+   '    AddTask      : plain steps
+   '    AddTaskAsync : steps that Await (e.g. wait for a service to stop)
    Public Sub BuildOptions()
-      lvRepair.BeginUpdate()
-      lvRepair.Items.Clear()
+      ol.Build(
+         Sub()
 
-      If IsAppElevated() Then LV_AddItem(lvRepair, "Microsoft Configuration Manager (SCCM)", True)
-      LV_AddItem(lvRepair, "Windows Icon Cache", True)
-      LV_AddItem(lvRepair, "Windows Photo Viewer", True)
-      If IsAppElevated() Then LV_AddItem(lvRepair, "Windows Search (Indexing service)", True)
-      If IsAppElevated() Then LV_AddItem(lvRepair, "Windows Update", False)
+            '--------------------------------------------------------------------------------------
+            If IsAppElevated() Then
+               ol.AddTaskAsync("Microsoft Configuration Manager (SCCM)", True,
+                  Async Function()
+                     ' stop service
+                     StopService("ccmexec")
+                     Await Task.Delay(5000)
+                     ' delete files
+                     Dim pathsToClean As String() = {
+                        Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "ccmcache")
+                     }
+                     CleanFolders(pathsToClean, "*.*", True, True)
+                     ' start service
+                     StartService("ccmexec")
+                  End Function)
+            End If
 
-      lvRepair.EndUpdate()
-   End Sub
-
-   '-----------------------------------------------------------------------------------------------
-   ' Process Actions
-   Public Async Sub ProcessActions()
-      For Each item As ListViewItem In lvRepair.Items
-         If item.Checked Then
-            Select Case item.Text
-
-               '-----------------------------------------------------------------------------------
-               Case "Microsoft Configuration Manager (SCCM)"
-                  ' stop service
-                  StopService("ccmexec")
-                  Await Task.Delay(5000)
-                  ' delete files
-                  Dim pathsToClean As String() = {
-                     Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "ccmcache")
-                  }
-                  CleanFolders(pathsToClean, "*.*", True, True)
-                  ' start service
-                  StartService("ccmexec")
-
-               '-----------------------------------------------------------------------------------
-               Case "Windows Icon Cache"
+            '--------------------------------------------------------------------------------------
+            ol.AddTask("Windows Icon Cache", True,
+               Sub()
                   ' stop explorer
                   Dim killProcess As Process = Process.Start("taskkill.exe", "/f /im explorer.exe")
                   killProcess.WaitForExit() ' Wait until explorer is fully closed
@@ -58,10 +50,11 @@ Public Class frmRepair
                   CleanFolders(pathsToClean, "IconCache*.db", False, False)
                   ' start explorer
                   Process.Start("explorer.exe")
+               End Sub)
 
-               '-----------------------------------------------------------------------------------
-               Case "Windows Photo Viewer"
-
+            '--------------------------------------------------------------------------------------
+            ol.AddTask("Windows Photo Viewer", True,
+               Sub()
                   ' Registry data
                   Using key As RegistryKey = Registry.ClassesRoot.CreateSubKey("Applications\photoviewer.dll\shell\open")
                      key.SetValue("MuiVerb", "@photoviewer.dll,-3043")
@@ -94,59 +87,67 @@ Public Class frmRepair
                         key.SetValue("PhotoViewer.FileAssoc.Tiff", "", RegistryValueKind.None)
                      End Using
                   Next
+               End Sub)
 
-               '-----------------------------------------------------------------------------------
-               Case "Windows Search (Indexing service)"
-                  ' stop service
-                  StopService("wsearch")
-                  Await Task.Delay(5000)
-                  ' delete files
-                  Dim delPath As String = Environment.ExpandEnvironmentVariables("%ProgramData%\Microsoft\Search\Data\Applications\Windows")
-                  Try
-                     If Directory.Exists(delPath) Then
-                        For Each delFile As String In Directory.GetFiles(delPath)
-                           Try
-                              File.Delete(delFile)
-                              log.Msg.Info("File deleted: " & delFile)
-                           Catch ex As Exception
-                              log.Msg.Error("Error deleting file: " & delFile & " - " & ex.Message)
-                           End Try
-                        Next
+            '--------------------------------------------------------------------------------------
+            If IsAppElevated() Then
+               ol.AddTaskAsync("Windows Search (Indexing service)", True,
+                  Async Function()
+                     ' stop service
+                     StopService("wsearch")
+                     Await Task.Delay(5000)
+                     ' delete files
+                     Dim delPath As String = Environment.ExpandEnvironmentVariables("%ProgramData%\Microsoft\Search\Data\Applications\Windows")
+                     Try
+                        If Directory.Exists(delPath) Then
+                           For Each delFile As String In Directory.GetFiles(delPath)
+                              Try
+                                 File.Delete(delFile)
+                                 log.Msg.Info("File deleted: " & delFile)
+                              Catch ex As Exception
+                                 log.Msg.Error("Error deleting file: " & delFile & " - " & ex.Message)
+                              End Try
+                           Next
+                        Else
+                           log.Msg.Warning("Folder not found: " & delPath)
+                        End If
+                     Catch ex As Exception
+                        log.Msg.Error("Folder cleanup error: " & ex.Message)
+                     End Try
+                     ' reset flags
+                     If RegWriteDWord(Registry.LocalMachine, "SOFTWARE\Microsoft\Windows Search", "SetupCompletedSuccessfully", 1) Then
+                        log.Msg.Info("Reg: Windows Search: Indexing DB reset: ok")
                      Else
-                        log.Msg.Warning("Folder not found: " & delPath)
+                        log.Msg.Error("Reg: Windows Search: Indexing DB reset: not ok")
                      End If
-                  Catch ex As Exception
-                     log.Msg.Error("Folder cleanup error: " & ex.Message)
-                  End Try
-                  ' reset flags
-                  If RegWriteDWord(Registry.LocalMachine, "SOFTWARE\Microsoft\Windows Search", "SetupCompletedSuccessfully", 1) Then
-                     log.Msg.Info("Reg: Windows Search: Indexing DB reset: ok")
-                  Else
-                     log.Msg.Error("Reg: Windows Search: Indexing DB reset: not ok")
-                  End If
-                  ' start service
-                  StartService("wsearch")
+                     ' start service
+                     StartService("wsearch")
+                  End Function)
+            End If
 
-               '-----------------------------------------------------------------------------------
-               Case "Windows Update"
-                  log.Msg.Info("Repair: Microsoft Windows Update")
-                  StopService("wuauserv")
-                  StopService("bits")
-                  StopService("cryptsvc")
-                  StopService("msiserver")
-                  Await Task.Delay(5000)
-                  Dim pathsToClean As String() = {
-                     Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "SoftwareDistribution\Download"),
-                     Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "SoftwareDistribution\DataStore")
-                  }
-                  CleanFolders(pathsToClean, "*.*", True, True)
-                  StartService("msiserver")
-                  StartService("cryptsvc")
-                  StartService("bits")
-                  StartService("wuauserv")
-            End Select
-         End If
-      Next
+            '--------------------------------------------------------------------------------------
+            If IsAppElevated() Then
+               ol.AddTaskAsync("Windows Update", False,
+                  Async Function()
+                     log.Msg.Info("Repair: Microsoft Windows Update")
+                     StopService("wuauserv")
+                     StopService("bits")
+                     StopService("cryptsvc")
+                     StopService("msiserver")
+                     Await Task.Delay(5000)
+                     Dim pathsToClean As String() = {
+                        Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "SoftwareDistribution\Download"),
+                        Path.Combine(Environment.GetEnvironmentVariable("SystemRoot"), "SoftwareDistribution\DataStore")
+                     }
+                     CleanFolders(pathsToClean, "*.*", True, True)
+                     StartService("msiserver")
+                     StartService("cryptsvc")
+                     StartService("bits")
+                     StartService("wuauserv")
+                  End Function)
+            End If
+
+         End Sub)
    End Sub
 
    '-----------------------------------------------------------------------------------------------
@@ -155,13 +156,14 @@ Public Class frmRepair
       lvRepair.Columns.Add("Option", 350, HorizontalAlignment.Left)
       lvRepair.HeaderStyle = ColumnHeaderStyle.None
 
+      ol = New OptionList(lvRepair, Nothing, log)
       BuildOptions()
    End Sub
 
    '-----------------------------------------------------------------------------------------------
    ' btnRepairRun: OnClick
-   Private Sub btnRepairRun_Click(sender As Object, e As EventArgs) Handles btnRepairRun.Click
-      ProcessActions()
+   Private Async Sub btnRepairRun_Click(sender As Object, e As EventArgs) Handles btnRepairRun.Click
+      Await ol.RunAsync()
    End Sub
 
    '-----------------------------------------------------------------------------------------------

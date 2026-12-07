@@ -55,8 +55,8 @@ Public Class frmFileSystem
 
    '-----------------------------------------------------------------------------------------------
    ' btnFSRun: OnClick
-   Private Sub btnFSRun_Click(sender As Object, e As EventArgs) Handles btnFSRun.Click
-      ol.Run()
+   Private Async Sub btnFSRun_Click(sender As Object, e As EventArgs) Handles btnFSRun.Click
+      Await ol.RunAsync()
    End Sub
 
 End Class

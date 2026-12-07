@@ -1,6 +1,6 @@
 ﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class frmOptimizer
-   Inherits System.Windows.Forms.Form
+   Inherits AuroraForm
 
    'Form overrides dispose to clean up the component list.
    <System.Diagnostics.DebuggerNonUserCode()>
@@ -18,116 +18,104 @@ Partial Class frmOptimizer
    Private components As System.ComponentModel.IContainer
 
    'NOTE: The following procedure is required by the Windows Form Designer
-   'It can be modified using the Windows Form Designer.  
+   'It can be modified using the Windows Form Designer.
    'Do not modify it using the code editor.
    <System.Diagnostics.DebuggerStepThrough()>
    Private Sub InitializeComponent()
       Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(frmOptimizer))
-      scOptimizer = New SplitContainer()
-      btnApps = New Button()
-      btnReg = New Button()
-      btnFS = New Button()
-      btnRepair = New Button()
-      CType(scOptimizer, ComponentModel.ISupportInitialize).BeginInit()
-      scOptimizer.Panel1.SuspendLayout()
-      scOptimizer.SuspendLayout()
+      navDock = New DockBar()
+      lblTitle = New Label()
+      lblSubtitle = New Label()
+      lblBrand = New Label()
+      lblElevation = New Label()
+      host = New BackdropPanel()
       SuspendLayout()
-      ' 
-      ' scOptimizer
-      ' 
-      scOptimizer.Dock = DockStyle.Fill
-      scOptimizer.FixedPanel = FixedPanel.Panel1
-      scOptimizer.Location = New Point(0, 0)
-      scOptimizer.Margin = New Padding(4, 3, 4, 3)
-      scOptimizer.Name = "scOptimizer"
-      ' 
-      ' scOptimizer.Panel1
-      ' 
-      scOptimizer.Panel1.Controls.Add(btnApps)
-      scOptimizer.Panel1.Controls.Add(btnReg)
-      scOptimizer.Panel1.Controls.Add(btnFS)
-      scOptimizer.Panel1.Controls.Add(btnRepair)
-      scOptimizer.Size = New Size(800, 450)
-      scOptimizer.SplitterDistance = 120
-      scOptimizer.TabIndex = 0
-      ' 
-      ' btnApps
-      ' 
-      btnApps.Image = My.Resources.Resources.Apps
-      btnApps.ImageAlign = ContentAlignment.MiddleLeft
-      btnApps.Location = New Point(3, 43)
-      btnApps.Margin = New Padding(4, 3, 4, 3)
-      btnApps.Name = "btnApps"
-      btnApps.Size = New Size(110, 40)
-      btnApps.TabIndex = 3
-      btnApps.Text = "&Apps"
-      btnApps.TextAlign = ContentAlignment.MiddleLeft
-      btnApps.TextImageRelation = TextImageRelation.ImageBeforeText
-      btnApps.UseVisualStyleBackColor = True
-      ' 
-      ' btnReg
-      ' 
-      btnReg.Image = My.Resources.Resources.Registry
-      btnReg.ImageAlign = ContentAlignment.MiddleLeft
-      btnReg.Location = New Point(3, 83)
-      btnReg.Margin = New Padding(4, 3, 4, 3)
-      btnReg.Name = "btnReg"
-      btnReg.Size = New Size(110, 40)
-      btnReg.TabIndex = 2
-      btnReg.Text = "&Registry"
-      btnReg.TextAlign = ContentAlignment.MiddleLeft
-      btnReg.TextImageRelation = TextImageRelation.ImageBeforeText
-      btnReg.UseVisualStyleBackColor = True
-      ' 
-      ' btnFS
-      ' 
-      btnFS.Image = My.Resources.Resources.FS
-      btnFS.ImageAlign = ContentAlignment.MiddleLeft
-      btnFS.Location = New Point(3, 3)
-      btnFS.Margin = New Padding(4, 3, 4, 3)
-      btnFS.Name = "btnFS"
-      btnFS.Size = New Size(110, 40)
-      btnFS.TabIndex = 1
-      btnFS.Text = "&File System"
-      btnFS.TextAlign = ContentAlignment.MiddleLeft
-      btnFS.TextImageRelation = TextImageRelation.ImageBeforeText
-      btnFS.UseVisualStyleBackColor = True
-      ' 
-      ' btnRepair
-      ' 
-      btnRepair.Image = My.Resources.Resources.Repair
-      btnRepair.ImageAlign = ContentAlignment.MiddleLeft
-      btnRepair.Location = New Point(3, 123)
-      btnRepair.Margin = New Padding(4, 3, 4, 3)
-      btnRepair.Name = "btnRepair"
-      btnRepair.Size = New Size(110, 40)
-      btnRepair.TabIndex = 0
-      btnRepair.Text = "&Repair"
-      btnRepair.TextAlign = ContentAlignment.MiddleLeft
-      btnRepair.TextImageRelation = TextImageRelation.ImageBeforeText
-      btnRepair.UseVisualStyleBackColor = True
-      ' 
+      '
+      ' navDock
+      '
+      navDock.Anchor = AnchorStyles.Bottom
+      navDock.Location = New Point(306, 544)
+      navDock.Name = "navDock"
+      navDock.Size = New Size(404, 78)
+      navDock.TabIndex = 0
+      '
+      ' lblTitle
+      '
+      lblTitle.AutoSize = True
+      lblTitle.BackColor = Color.Transparent
+      lblTitle.Font = New Font("Segoe UI Light", 30F)
+      lblTitle.ForeColor = Color.White
+      lblTitle.Location = New Point(30, 16)
+      lblTitle.Name = "lblTitle"
+      lblTitle.Text = "Title"
+      '
+      ' lblSubtitle
+      '
+      lblSubtitle.AutoSize = True
+      lblSubtitle.BackColor = Color.Transparent
+      lblSubtitle.Font = New Font("Segoe UI", 10.5F)
+      lblSubtitle.ForeColor = Color.FromArgb(208, 206, 238)
+      lblSubtitle.Location = New Point(38, 74)
+      lblSubtitle.Name = "lblSubtitle"
+      lblSubtitle.Text = "Subtitle"
+      '
+      ' lblBrand
+      '
+      lblBrand.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+      lblBrand.BackColor = Color.Transparent
+      lblBrand.Font = New Font("Segoe UI Semibold", 9.75F)
+      lblBrand.ForeColor = Color.White
+      lblBrand.Location = New Point(616, 30)
+      lblBrand.Name = "lblBrand"
+      lblBrand.Size = New Size(364, 22)
+      lblBrand.Text = "SysOptimizer"
+      lblBrand.TextAlign = ContentAlignment.MiddleRight
+      '
+      ' lblElevation
+      '
+      lblElevation.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+      lblElevation.BackColor = Color.Transparent
+      lblElevation.Font = New Font("Segoe UI", 8.75F)
+      lblElevation.ForeColor = Color.FromArgb(150, 148, 196)
+      lblElevation.Location = New Point(616, 52)
+      lblElevation.Name = "lblElevation"
+      lblElevation.Size = New Size(364, 20)
+      lblElevation.Text = "Administrator"
+      lblElevation.TextAlign = ContentAlignment.MiddleRight
+      '
+      ' host
+      '
+      host.Dock = DockStyle.Fill
+      host.Name = "host"
+      host.Padding = New Padding(36, 112, 36, 108)
+      host.TabIndex = 1
+      '
       ' frmOptimizer
-      ' 
+      '
       AutoScaleDimensions = New SizeF(7F, 15F)
       AutoScaleMode = AutoScaleMode.Font
-      ClientSize = New Size(800, 450)
-      Controls.Add(scOptimizer)
+      ClientSize = New Size(1016, 640)
+      Controls.Add(navDock)
+      Controls.Add(lblTitle)
+      Controls.Add(lblSubtitle)
+      Controls.Add(lblBrand)
+      Controls.Add(lblElevation)
+      Controls.Add(host)
       Icon = CType(resources.GetObject("$this.Icon"), Icon)
       Margin = New Padding(4, 3, 4, 3)
+      MinimumSize = New Size(860, 600)
       Name = "frmOptimizer"
       StartPosition = FormStartPosition.CenterScreen
       Text = "frmOptimizer"
-      scOptimizer.Panel1.ResumeLayout(False)
-      CType(scOptimizer, ComponentModel.ISupportInitialize).EndInit()
-      scOptimizer.ResumeLayout(False)
       ResumeLayout(False)
+      PerformLayout()
 
    End Sub
 
-   Friend WithEvents scOptimizer As SplitContainer
-   Friend WithEvents btnApps As Button
-   Friend WithEvents btnReg As Button
-   Friend WithEvents btnFS As Button
-   Friend WithEvents btnRepair As Button
+   Friend WithEvents navDock As DockBar
+   Friend WithEvents lblTitle As Label
+   Friend WithEvents lblSubtitle As Label
+   Friend WithEvents lblBrand As Label
+   Friend WithEvents lblElevation As Label
+   Friend WithEvents host As BackdropPanel
 End Class

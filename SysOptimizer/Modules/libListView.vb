@@ -14,7 +14,7 @@ Namespace UIControls
          Public Property Display As String
 
          ' What the row does when Run is pressed. Gets CheckState: True = restore default, False = optimize
-         Public Property Apply As Action(Of Boolean)
+         Public Property Apply As Func(Of Boolean, Task)
 
          ' The values the row was added with (used by the "Defaults" context menu item)
          Public Property DefaultChecked As Boolean

@@ -24,7 +24,6 @@ Partial Class frmRepair
    Private Sub InitializeComponent()
       btnRepairRun = New Button()
       lvRepair = New ListView()
-      ColumnHeader1 = New ColumnHeader()
       SuspendLayout()
       ' 
       ' btnRepairRun
@@ -41,7 +40,6 @@ Partial Class frmRepair
       ' 
       lvRepair.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
       lvRepair.CheckBoxes = True
-      lvRepair.Columns.AddRange(New ColumnHeader() {ColumnHeader1})
       lvRepair.FullRowSelect = True
       lvRepair.Location = New Point(0, 0)
       lvRepair.Name = "lvRepair"
@@ -49,11 +47,6 @@ Partial Class frmRepair
       lvRepair.TabIndex = 3
       lvRepair.UseCompatibleStateImageBehavior = False
       lvRepair.View = View.Details
-      ' 
-      ' ColumnHeader1
-      ' 
-      ColumnHeader1.Text = "Action"
-      ColumnHeader1.Width = 200
       ' 
       ' frmRepair
       ' 
@@ -69,5 +62,4 @@ Partial Class frmRepair
 
    Friend WithEvents btnRepairRun As Button
    Friend WithEvents lvRepair As ListView
-   Friend WithEvents ColumnHeader1 As ColumnHeader
 End Class

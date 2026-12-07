@@ -73,8 +73,8 @@ Public Class frmRegistry
 
    '-----------------------------------------------------------------------------------------------
    ' btnRegRun: OnClick
-   Private Sub btnRegRun_Click(sender As Object, e As EventArgs) Handles btnRegRun.Click
-      ol.Run()
+   Private Async Sub btnRegRun_Click(sender As Object, e As EventArgs) Handles btnRegRun.Click
+      Await ol.RunAsync()
    End Sub
 
 End Class

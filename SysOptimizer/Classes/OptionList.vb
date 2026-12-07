@@ -1,5 +1,5 @@
 ﻿'--------------------------------------------------------------------------------------------------
-' SysOptimizer: OptionList.vb - shared logic for the option ListViews (frmFileSystem, frmRegistry, frmApps)
+' SysOptimizer: OptionList.vb - shared logic for the option ListViews (frmFileSystem, frmRegistry, frmApps, frmRepair)
 '    © 2026 Remus Rigo
 '       v1.0.20261121
 '
@@ -20,6 +20,7 @@ Friend Class OptionList
    Private ReadOnly log As Logger
    Private grp As ListViewGroup
 
+   ' progressBar can be Nothing (frmRepair has none)
    Public Sub New(listView As ListView, progressBar As ctrlProgressBarPercentage, logger As Logger)
       lv = listView
       pb = progressBar
@@ -45,12 +46,36 @@ Friend Class OptionList
    End Sub
 
    '-----------------------------------------------------------------------------------------------
-   ' AddOption: any option; apply gets CheckState (True = restore default, False = optimize)
-   Public Function AddOption(name As String, isChecked As Boolean, apply As Action(Of Boolean),
-                             Optional checkBoxIsChecked As Boolean = False) As ListViewItem
-      Dim item = LVCB_AddItem(lv, grp, name, isChecked, True, checkBoxIsChecked)
+   ' Every Add* ends here: one row + what it does
+   Private Function AddRow(name As String, isChecked As Boolean, hasCheckBox As Boolean,
+                           checkBoxIsChecked As Boolean, apply As Func(Of Boolean, Task)) As ListViewItem
+      Dim item = LVCB_AddItem(lv, grp, name, isChecked, hasCheckBox, checkBoxIsChecked)
       DirectCast(item.Tag, LV_CheckBoxData).Apply = apply
       Return item
+   End Function
+
+   ' AddOption: row with an On/Off checkbox; apply gets restore (True = restore default, False = optimize)
+   Public Function AddOption(name As String, isChecked As Boolean, apply As Action(Of Boolean),
+                             Optional checkBoxIsChecked As Boolean = False) As ListViewItem
+      Return AddRow(name, isChecked, True, checkBoxIsChecked,
+         Function(restore)
+            apply(restore)
+            Return Task.CompletedTask
+         End Function)
+   End Function
+
+   ' AddTask: row without On/Off checkbox, plain steps (e.g. frmRepair)
+   Public Function AddTask(name As String, isChecked As Boolean, work As Action) As ListViewItem
+      Return AddRow(name, isChecked, False, False,
+         Function(restore)
+            work()
+            Return Task.CompletedTask
+         End Function)
+   End Function
+
+   ' AddTaskAsync: like AddTask, for steps that Await (e.g. Await Task.Delay(5000) after stopping a service)
+   Public Function AddTaskAsync(name As String, isChecked As Boolean, work As Func(Of Task)) As ListViewItem
+      Return AddRow(name, isChecked, False, False, Function(restore) work())
    End Function
 
    ' Service: restore = start + defaultMode, optimize = stop + optimizedMode
@@ -78,25 +103,37 @@ Friend Class OptionList
    End Function
 
    '-----------------------------------------------------------------------------------------------
-   ' Run: applies the checked rows (in ListView order) and moves the progress bar
-   Public Sub Run()
-      Dim work As New List(Of ListViewItem)()
-      For Each item As ListViewItem In lv.Items
-         Dim data = TryCast(item.Tag, LV_CheckBoxData)
-         If item.Checked AndAlso data?.Apply IsNot Nothing Then work.Add(item)
-      Next
+   ' RunAsync: applies the checked rows (in ListView order) one after another and moves the
+   ' progress bar. A second click while running is ignored.
+   Public ReadOnly Property IsRunning As Boolean
 
-      pb.Value = 0
-      pb.Maximum = Math.Max(work.Count, 1)
-      For Each item In work
-         Dim data = DirectCast(item.Tag, LV_CheckBoxData)
-         Try
-            data.Apply.Invoke(data.CheckState)
-         Catch ex As Exception
-            log.Msg.Error($"{ex.Message} : {item.Text}")
-         End Try
-         pb.Value += 1
-      Next
-   End Sub
+   Public Async Function RunAsync() As Task
+      If _IsRunning Then Return
+      _IsRunning = True
+      Try
+         Dim work As New List(Of ListViewItem)()
+         For Each item As ListViewItem In lv.Items
+            Dim data = TryCast(item.Tag, LV_CheckBoxData)
+            If item.Checked AndAlso data?.Apply IsNot Nothing Then work.Add(item)
+         Next
+
+         If pb IsNot Nothing Then
+            pb.Value = 0
+            pb.Maximum = Math.Max(work.Count, 1)
+         End If
+
+         For Each item In work
+            Dim data = DirectCast(item.Tag, LV_CheckBoxData)
+            Try
+               Await data.Apply.Invoke(data.CheckState)
+            Catch ex As Exception
+               log.Msg.Error($"{ex.Message} : {item.Text}")
+            End Try
+            If pb IsNot Nothing Then pb.Value += 1
+         Next
+      Finally
+         _IsRunning = False
+      End Try
+   End Function
 
 End Class

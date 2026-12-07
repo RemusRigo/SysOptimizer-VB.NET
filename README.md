@@ -41,8 +41,8 @@ SysOptimizer: a Windows utility that repairs and optimizes the system
 
 * Each option shows its Windows default; options that need administrator rights are shown only when running as administrator
 * Logs actions to a file
-
-
+* Use Ctrl+Tab to switch between File System/Apps/Registry/Repair
+* Use Ctrl+# to switch between: Ctrl+1: File System, Ctrl+2: Apps, Ctrl+3: Registry, Ctrl+4:Repair
 
 ## ⚙️ User's Guide
 
@@ -52,21 +52,25 @@ See the [User's Guide](Users%20Guide.md) for downloads, runtimes, installation a
 
 ## 🛠️ Statistics
 
-![VB.NET](https://img.shields.io/badge/Language-VB.NET-blue)
+![Lang](https://img.shields.io/badge/Language-VB.NET-blue)
+<br>
 ![API](https://img.shields.io/badge/API-AdvAPI32-lightblue)
 ![API](https://img.shields.io/badge/API-NTDLL-lightblue)
-![Runtime](https://img.shields.io/badge/Runtime-.NET%204.8-lightblue)
+<br>
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%208.0-lightblue)
 ![Runtime](https://img.shields.io/badge/Runtime-.NET%2010.0-lightblue)
-![VS](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
+<br>
+![IDE](https://img.shields.io/badge/IDE-Visual%20Studio-purple)
 <br>
 ![status](https://img.shields.io/badge/status-in%20progress-orange) 
+<br>
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/RemusRigo/SysOptimizer-VB.NET/total)
 
 
 
 ## 🗺️ Roadmap
 
+* 2026-11-29: Add: Start to implement new UI
 * 2026-11-21: Add: Repair: Windows Photo Viewer (for current user)
 * 2026-11-21: Add: Implement new class for building items and running actions from ![SysPurge-VB.NET](https://github.com/RemusRigo/SysPurge-VB.NET) 
 * 2026-10-07: Add: Clean/Repair: Microsoft Configuration Manager (SCCM)

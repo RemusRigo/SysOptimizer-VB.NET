@@ -1,7 +1,7 @@
 ﻿'--------------------------------------------------------------------------------------------------
 ' AdvAPI32.dll - Advanced Windows API functions related to security and policy management.
 '    © 2026 Remus Rigo
-'       v1.1 20260725
+'       v1.1.20261126
 '--------------------------------------------------------------------------------------------------
 
 Imports System.Runtime.InteropServices
@@ -11,17 +11,20 @@ Module AdvAPI32
    '-----------------------------------------------------------------------------------------------
    ' Constants
 
+   Public Const DACL_SECURITY_INFORMATION As UInteger = &H4UI
+
    Public Const OWNER_SECURITY_INFORMATION As UInteger = &H1UI
 
    Public Const POLICY_ALL_ACCESS As UInteger = &HF0FFF
 
    Public Const SC_MANAGER_CONNECT As Integer = &H1
-   Public Const SERVICE_QUERY_CONFIG As Integer = &H1
-   Public Const SERVICE_CHANGE_CONFIG As Integer = &H2
-   Public Const SERVICE_NO_CHANGE As Integer = -1 ' bit pattern 0xFFFFFFFF
 
    Public Const SE_FILE_OBJECT As Integer = 1
    Public Const SE_PRIVILEGE_ENABLED As UInteger = &H2UI
+
+   Public Const SERVICE_QUERY_CONFIG As Integer = &H1
+   Public Const SERVICE_CHANGE_CONFIG As Integer = &H2
+   Public Const SERVICE_NO_CHANGE As Integer = -1 ' bit pattern 0xFFFFFFFF
 
    Public Const TOKEN_ADJUST_PRIVILEGES As UInteger = &H20UI
    Public Const TOKEN_QUERY As UInteger = &H8UI
@@ -167,6 +170,11 @@ Module AdvAPI32
       group As IntPtr,
       dacl As IntPtr,
       sacl As IntPtr) As UInteger
+   End Function
+
+   ' Sets security on an open handle. Unlike SetNamedSecurityInfo it does NOT propagate inheritable ACEs to child objects, so it is fast when applied item by item.
+   <DllImport("advapi32.dll", SetLastError:=True)>
+   Friend Function SetKernelObjectSecurity(handle As SafeHandle, securityInformation As UInteger, securityDescriptor As Byte()) As Boolean
    End Function
 
 End Module

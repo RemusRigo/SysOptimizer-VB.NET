@@ -58,6 +58,10 @@ Public Class ctrlProgressBarPercentage
    <DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
    Public Property BackgroundColor As Color = SystemColors.Window
 
+   <Category("Appearance")>
+   <DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)>
+   Public Property TextColor As Color = Color.Black
+
    Public Sub New()
       Me.DoubleBuffered = True
       Me.SetStyle(ControlStyles.UserPaint Or ControlStyles.AllPaintingInWmPaint Or ControlStyles.OptimizedDoubleBuffer Or ControlStyles.ResizeRedraw, True)
@@ -94,7 +98,7 @@ Public Class ctrlProgressBarPercentage
 
       ' Percentage text
       Dim percentText = CInt((_value / _maximum) * 100).ToString & "%"
-      TextRenderer.DrawText(g, percentText, Me.Font, rect, Color.Black, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+      TextRenderer.DrawText(g, percentText, Me.Font, rect, TextColor, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
    End Sub
 
 End Class
